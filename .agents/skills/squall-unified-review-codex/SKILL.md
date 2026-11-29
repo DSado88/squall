@@ -150,7 +150,7 @@ different lens, each doing local investigation AND dispatching its own Squall re
 |-------|--------|-----------|
 | Security | kimi-k3.1-pro, claude, grok | kimi: adversarial edge cases. claude: precision anchor (mirror of codex in Claude version). grok: fast cross-function. |
 | Correctness | claude, deepseek-v4-pro, gemini | claude: precision. gemini: systems-level bugs. deepseek: fast broad coverage. |
-| Architecture | gemini, claude, qwen-3.7-max | gemini: architectural bugs. claude: contract violations. qwen: pattern matching. |
+| Architecture | gemini, claude, qwen-4-max | gemini: architectural bugs. claude: contract violations. qwen: pattern matching. |
 
 Note `claude` replaces `codex` in every ensemble — recursion guard refuses `clink(codex)`
 when Codex is the host. `claude` plays the symmetric role.
@@ -189,7 +189,7 @@ when Codex is the host. `claude` plays the symmetric role.
    |-------|----------|-------|
    | **kimi-k3.1-pro** | Security, edge cases, adversarial scenarios | Code-specialized contrarian. Pair with focused lens. |
    | **deepseek-v4-pro** | Fast triage, broad coverage | 512K ctx, high precision. |
-   | **qwen-3.7-max** | Pattern matching, performance analysis | 1M ctx, agentic. |
+   | **qwen-4-max** | Pattern matching, performance analysis | 1M ctx, agentic. |
    | **glm-5.3** | Architectural framing | GLM-5.3 via Together, 1M ctx. |
 
    **Selection criteria** (same as Claude variant): memory recommend + memory tactic +
@@ -441,7 +441,7 @@ CONSTRAINTS:
 - Check error handling completeness.
 - Verify changed public APIs still satisfy existing callers (grep for callers).
 
-**Architecture** (`{MODELS}: gemini, claude, qwen-3.7-max`):
+**Architecture** (`{MODELS}: gemini, claude, qwen-4-max`):
 - Map dependency graph of changed modules.
 - Check for API contract changes by diffing public function signatures.
 - Grep for performance anti-patterns.

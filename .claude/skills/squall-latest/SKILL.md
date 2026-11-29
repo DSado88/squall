@@ -75,7 +75,7 @@ keys), and logs, all outside `~/Documents`.
      find a successor, in this order: (a) a date-suffixed sibling of the same id
      (`DeepSeek-V4-Pro` → `DeepSeek-V4-Pro-0813`); (b) a newer version in the same family on the
      same provider; (c) the previous version that still serves (2026-11: the Qwen slot fell
-     back to `qwen-3.7-max`). No successor → `REMOVED_MODEL_KEYS`.
+     back to its previous Max release). No successor → `REMOVED_MODEL_KEYS`.
    - **RATE_LIMITED** → not dead. Upgrade only if a newer same-family model exists anyway.
    - **UNVERIFIED / NO_AUTH / NO_KEY** → not evidence about the model. Fix the cause; don't
      touch the roster for it.

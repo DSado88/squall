@@ -579,9 +579,11 @@ pub const RETIRED_MODEL_ALIASES: &[(&str, &str)] = &[
     ("glm-5.1", "glm-5.3"),
     ("glm-5.2", "glm-5.3"),
     ("z-ai/glm-5", "glm-5.3"),
-    ("qwen-3.5", "qwen-3.7-max"),
-    // Together dropped Qwen3.8-2.4T-A95B on 2026-11; Qwen3.7-Max is the live flagship.
-    ("qwen-3.8", "qwen-3.7-max"),
+    ("qwen-3.5", "qwen-4-max"),
+    // Together dropped Qwen3.8-2.4T-A95B on 2026-11.
+    ("qwen-3.8", "qwen-4-max"),
+    // Qwen4-Max (2026-11-23) is newer and cheaper than Qwen3.7-Max ($1.5/$4.5 vs $2.5/$7.5).
+    ("qwen-3.7-max", "qwen-4-max"),
     ("deepseek-v3.1", "deepseek-v4-pro"),
     // agy dropped Gemini 3.1 Pro; Gemini 3.8 Flash is the only Gemini it offers.
     ("gemini-pro", "gemini-flash"),
@@ -592,7 +594,8 @@ pub const RETIRED_MODEL_ALIASES: &[(&str, &str)] = &[
     ("moonshotai/Kimi-K3", "kimi-k3.1-pro"),
     ("zai-org/GLM-5.1", "glm-5.3"),
     ("zai-org/GLM-5.2", "glm-5.3"),
-    ("Qwen/Qwen3.8-2.4T-A95B", "qwen-3.7-max"),
+    ("Qwen/Qwen3.8-2.4T-A95B", "qwen-4-max"),
+    ("Qwen/Qwen3.7-Max", "qwen-4-max"),
     ("deepseek-ai/DeepSeek-V3.1", "deepseek-v4-pro"),
     ("deepseek-ai/DeepSeek-V4-Pro", "deepseek-v4-pro"),
     ("grok-4.3", "grok"),
@@ -716,16 +719,16 @@ strengths = ["strong reasoning", "finds real bugs", "1M context", "cached input 
 weaknesses = ["verbose output"]
 
 
-[models."qwen-3.7-max"]
-model_id = "Qwen/Qwen3.7-Max"
+[models."qwen-4-max"]
+model_id = "Qwen/Qwen4-Max"
 provider = "together"
 backend = "http"
 # Streaming-only on Together: a non-streaming request returns 400. Squall streams.
-description = "Alibaba's Qwen3.7-Max flagship via Together, 1M context"
+description = "Alibaba's Qwen4-Max flagship via Together, 1M context"
 speed_tier = "medium"
 precision_tier = "high"
 strengths = ["agentic tool calling", "1M context", "strong multilingual code understanding"]
-weaknesses = ["vendor-reported benchmarks only"]
+weaknesses = ["vendor-reported benchmarks only", "$1.5/$4.5 per M"]
 
 
 
@@ -1086,19 +1089,38 @@ mod tests {
         }
     }
 
+    /// Roster audit 2026-11-29. Together shipped `Qwen/Qwen4-Max` on 2026-11-23 (1M ctx,
+    /// $1.5/$4.5 per M vs $2.5/$7.5 for Qwen3.7-Max). Both answered a live streaming
+    /// dispatch; the Qwen slot moves to the newer, cheaper flagship.
+    #[test]
+    fn qwen_4_max_is_available() {
+        let config: TomlConfig = toml::from_str(BUILTIN_DEFAULTS).unwrap();
+        let entry = config
+            .models
+            .get("qwen-4-max")
+            .expect("qwen-4-max must be defined");
+        assert_eq!(entry.model_id.as_deref(), Some("Qwen/Qwen4-Max"));
+        assert_eq!(entry.provider.as_deref(), Some("together"));
+        for old in ["qwen-3.7-max", "Qwen/Qwen3.7-Max"] {
+            assert_eq!(resolve_retired_alias(old), Some("qwen-4-max"), "{old}");
+        }
+        assert!(!config.models.contains_key("qwen-3.7-max"));
+    }
+
     /// Roster audit 2026-11-05. Together dropped `Qwen/Qwen3.8-2.4T-A95B` from its
-    /// catalog (dispatch returns 500); the only Qwen3.8 left is the small Flash, so the
-    /// Qwen slot returns to Qwen3.7-Max, the strongest serverless Qwen still live.
+    /// catalog (dispatch returns 500), so the Qwen slot fell back to Qwen3.7-Max. On
+    /// 2026-11-29 it moved forward to Qwen4-Max (see `qwen_4_max_is_available`), and
+    /// every older Qwen name follows it.
     #[test]
     fn roster_matches_2026_11_live_catalog() {
         let config: TomlConfig = toml::from_str(BUILTIN_DEFAULTS).unwrap();
         let entry = config
             .models
-            .get("qwen-3.7-max")
-            .expect("qwen-3.7-max must be defined");
-        assert_eq!(entry.model_id.as_deref(), Some("Qwen/Qwen3.7-Max"));
+            .get("qwen-4-max")
+            .expect("qwen-4-max must be defined");
+        assert_eq!(entry.model_id.as_deref(), Some("Qwen/Qwen4-Max"));
         for old in ["qwen-3.8", "qwen-3.5", "Qwen/Qwen3.8-2.4T-A95B"] {
-            assert_eq!(resolve_retired_alias(old), Some("qwen-3.7-max"), "{old}");
+            assert_eq!(resolve_retired_alias(old), Some("qwen-4-max"), "{old}");
         }
         assert!(!config.models.contains_key("qwen-3.8"));
         assert!(!config.models.contains_key("kimi-k3"));
