@@ -73,7 +73,7 @@ keys), and logs, all outside `~/Documents`.
 2. **Triage every configured model:**
    - **DEAD** (the provider said the model doesn't exist) → re-probe it yourself first, then
      find a successor, in this order: (a) a date-suffixed sibling of the same id
-     (`DeepSeek-V4-Pro` → `DeepSeek-V4-Pro-0813`); (b) a newer version in the same family on the
+     (`Some-Model` → `Some-Model-0813`); (b) a newer version in the same family on the
      same provider; (c) the previous version that still serves (2026-11: the Qwen slot fell
      back to its previous Max release). No successor → `REMOVED_MODEL_KEYS`.
    - **RATE_LIMITED** → not dead. Upgrade only if a newer same-family model exists anyway.

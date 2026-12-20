@@ -584,9 +584,14 @@ pub const RETIRED_MODEL_ALIASES: &[(&str, &str)] = &[
     ("qwen-3.8", "qwen-4-max"),
     // Qwen4-Max (2026-11-23) is newer and cheaper than Qwen3.7-Max ($1.5/$4.5 vs $2.5/$7.5).
     ("qwen-3.7-max", "qwen-4-max"),
-    ("deepseek-v3.1", "deepseek-v4-pro"),
-    // agy dropped Gemini 3.1 Pro; Gemini 3.8 Flash is the only Gemini it offers.
-    ("gemini-pro", "gemini-flash"),
+    ("deepseek-v3.1", "deepseek-v4.1-flash"),
+    // Together removed DeepSeek-V4-Pro-0813 (404) by 2026-12-20; V4.1-Flash is the only
+    // serverless DeepSeek left.
+    ("deepseek-v4-pro", "deepseek-v4.1-flash"),
+    // agy dropped Gemini 3.1 Pro (2026-10) and then Gemini 3.8 Flash (2026-12). It now
+    // offers only Gemini 4 lines, so the pinned entry is retired to the floating one.
+    ("gemini-pro", "gemini"),
+    ("gemini-flash", "gemini"),
     // --- retired provider model_ids (memory continuity) ---
     ("moonshotai/Kimi-K2.5", "kimi-k3.1-pro"),
     ("moonshotai/Kimi-K2.6", "kimi-k3.1-pro"),
@@ -596,15 +601,17 @@ pub const RETIRED_MODEL_ALIASES: &[(&str, &str)] = &[
     ("zai-org/GLM-5.2", "glm-5.3"),
     ("Qwen/Qwen3.8-2.4T-A95B", "qwen-4-max"),
     ("Qwen/Qwen3.7-Max", "qwen-4-max"),
-    ("deepseek-ai/DeepSeek-V3.1", "deepseek-v4-pro"),
-    ("deepseek-ai/DeepSeek-V4-Pro", "deepseek-v4-pro"),
+    ("deepseek-ai/DeepSeek-V3.1", "deepseek-v4.1-flash"),
+    ("deepseek-ai/DeepSeek-V4-Pro", "deepseek-v4.1-flash"),
+    ("deepseek-ai/DeepSeek-V4-Pro-0813", "deepseek-v4.1-flash"),
     ("grok-4.3", "grok"),
     ("grok-4.5", "grok"),
     ("gpt-5.5", "codex"),
     // Codex shipped gpt-6.2-astra on 2026-11-17; gpt-6-astra is "previous generation".
     ("gpt-6-astra", "codex"),
-    ("Gemini 3.1 Pro (High)", "gemini-flash"),
-    ("Gemini 3.6 Flash (High)", "gemini-flash"),
+    ("Gemini 3.1 Pro (High)", "gemini"),
+    ("Gemini 3.6 Flash (High)", "gemini"),
+    ("Gemini 3.8 Flash (High)", "gemini"),
 ];
 
 /// Model keys removed from the roster with no successor — the provider retired the
@@ -617,8 +624,8 @@ pub const RETIRED_MODEL_ALIASES: &[(&str, &str)] = &[
 /// Listed so `docs_and_skills_have_no_dead_model_keys` still catches a doc or skill
 /// that advertises a model callers can no longer dispatch.
 pub const REMOVED_MODEL_KEYS: &[&str] = &[
-    // Together pulled every serverless DeepSeek reasoning endpoint; DeepSeek-V4-Pro
-    // is the only DeepSeek left and already covers the slot.
+    // Together pulled every serverless DeepSeek reasoning endpoint; the remaining
+    // DeepSeek chat model already covers the slot.
     "deepseek-r1",
     // No Qwen coder is serverless on Together (Next-FP8, 30B and 480B all rejected).
     "qwen3-coder",
@@ -708,15 +715,15 @@ precision_tier = "high"
 strengths = ["frontier reasoning", "1M context", "long-horizon agentic work", "contrarian edge cases"]
 weaknesses = ["pricier than other Together models ($2/$10 per M)", "emits many reasoning tokens"]
 
-[models."deepseek-v4-pro"]
-model_id = "deepseek-ai/DeepSeek-V4-Pro-0813"
+[models."deepseek-v4.1-flash"]
+model_id = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
 provider = "together"
 backend = "http"
-description = "DeepSeek V4-Pro (0813) via Together (US-hosted), frontier open-source coder with 1M ctx"
-speed_tier = "medium"
-precision_tier = "high"
-strengths = ["strong reasoning", "finds real bugs", "1M context", "cached input support"]
-weaknesses = ["verbose output"]
+description = "DeepSeek V4.1-Flash (1214) via Together (US-hosted), fast open-source coder with 1M ctx"
+speed_tier = "fast"
+precision_tier = "medium"
+strengths = ["fast broad coverage", "1M context", "cheap ($0.24/$0.96 per M)", "cached input support"]
+weaknesses = ["Flash tier: lighter reasoning than the retired V4-Pro", "verbose output"]
 
 
 [models."qwen-4-max"]
@@ -742,10 +749,12 @@ weaknesses = ["vendor-reported benchmarks only", "$1.5/$4.5 per M"]
 # including its parenthetical ("Gemini 3.1 Pro (High)", never a bare "Gemini 3.1 Pro").
 # So each entry picks one knob:
 #   gemini        no flags -> honours ~/.gemini/antigravity-cli/settings.json
-#   gemini-flash  pinned to the best Gemini agy offers, at High reasoning
+# A pinned entry would add "--model", "{model}" with a full label.
 #
-# As of 2026-10-13 agy offers only Gemini 3.8 Flash (High/Medium/Low); it rejects
-# "Gemini 3.1 Pro (High)" as unrecognized, so `gemini-pro` is retired to gemini-flash.
+# 2026-10-13: agy dropped "Gemini 3.1 Pro (High)", so `gemini-pro` was retired.
+# 2026-12-20: agy dropped Gemini 3.8 Flash too and offers only Gemini 4 lines (Neon,
+# Carbon, Helium, Hydrogen). No Flash successor exists, so the pinned `gemini-flash`
+# entry is retired to `gemini` until a human picks a Gemini 4 line to pin.
 # A settings.json still naming a dropped model silently falls back to the default.
 #
 # --effort is deliberately unused: passing it SILENTLY DISCARDS the configured model
@@ -778,18 +787,6 @@ speed_tier = "medium"
 precision_tier = "high"
 strengths = ["systems-level bugs", "follows your CLI default model"]
 weaknesses = ["slower than HTTP models"]
-
-[models.gemini-flash]
-model_id = "Gemini 3.8 Flash (High)"
-provider = "antigravity"
-backend = "cli"
-executable = "agy"
-args_template = ["--sandbox", "--dangerously-skip-permissions", "--output-format", "json", "--model", "{model}"]
-description = "Antigravity CLI pinned to Gemini 3.8 Flash at high reasoning"
-speed_tier = "fast"
-precision_tier = "high"
-strengths = ["systems-level bugs", "fast turnaround", "pinned reasoning level"]
-weaknesses = ["no effort knob (effort is baked into the label)"]
 
 [models.codex]
 model_id = "gpt-6.2-astra"
@@ -899,7 +896,7 @@ mod tests {
         assert!(config.providers.contains_key("together"));
         assert!(config.providers.contains_key("deepseek"));
         assert!(config.providers.contains_key("mistral"));
-        assert_eq!(config.models.len(), 10);
+        assert_eq!(config.models.len(), 9);
         assert!(config.models.contains_key("grok"));
         assert!(config.models.contains_key("gemini"));
         assert!(config.models.contains_key("codex"));
@@ -952,18 +949,17 @@ mod tests {
     #[test]
     fn gemini_models_dispatch_via_antigravity_cli() {
         let config: TomlConfig = toml::from_str(BUILTIN_DEFAULTS).unwrap();
-        for key in ["gemini", "gemini-flash"] {
-            let entry = config
-                .models
-                .get(key)
-                .unwrap_or_else(|| panic!("{key} must be defined"));
-            assert_eq!(entry.executable.as_deref(), Some("agy"), "{key} executable");
-            assert_eq!(
-                entry.provider.as_deref(),
-                Some("antigravity"),
-                "{key} provider"
-            );
-        }
+        let key = "gemini";
+        let entry = config
+            .models
+            .get(key)
+            .unwrap_or_else(|| panic!("{key} must be defined"));
+        assert_eq!(entry.executable.as_deref(), Some("agy"), "{key} executable");
+        assert_eq!(
+            entry.provider.as_deref(),
+            Some("antigravity"),
+            "{key} provider"
+        );
     }
 
     /// `agy` rejects `--effort` whenever `--model` is given ("--effort is not supported
@@ -1126,6 +1122,58 @@ mod tests {
         assert!(!config.models.contains_key("kimi-k3"));
     }
 
+    /// Roster audit 2026-12-20. Together removed `deepseek-ai/DeepSeek-V4-Pro-0813` (404
+    /// "Model not found"; the bare id and DeepSeek-V3.1 404 too), leaving V4.1-Flash as
+    /// the only serverless DeepSeek. `DeepSeek-V4.1-Flash-1214` answered a live streaming
+    /// dispatch (1M ctx, $0.24/$0.96 per M).
+    #[test]
+    fn deepseek_v4_1_flash_is_available() {
+        let config: TomlConfig = toml::from_str(BUILTIN_DEFAULTS).unwrap();
+        let entry = config
+            .models
+            .get("deepseek-v4.1-flash")
+            .expect("deepseek-v4.1-flash must be defined");
+        assert_eq!(
+            entry.model_id.as_deref(),
+            Some("deepseek-ai/DeepSeek-V4.1-Flash-1214")
+        );
+        assert_eq!(entry.provider.as_deref(), Some("together"));
+        for old in [
+            "deepseek-v4-pro",
+            "deepseek-v3.1",
+            "deepseek-ai/DeepSeek-V4-Pro-0813",
+            "deepseek-ai/DeepSeek-V4-Pro",
+            "deepseek-ai/DeepSeek-V3.1",
+        ] {
+            assert_eq!(
+                resolve_retired_alias(old),
+                Some("deepseek-v4.1-flash"),
+                "{old}"
+            );
+        }
+        assert!(!config.models.contains_key("deepseek-v4-pro"));
+    }
+
+    /// Roster audit 2026-12-20. agy dropped Gemini 3.8 Flash ("not recognized as a known
+    /// model") and now offers only the Gemini 4 lines (Neon, Carbon, Helium, Hydrogen).
+    /// None is a Flash successor, so the pinned entry is retired and every old Gemini
+    /// name resolves to `gemini`, which follows the CLI default and still answers.
+    #[test]
+    fn roster_matches_2026_12_live_catalog() {
+        let config: TomlConfig = toml::from_str(BUILTIN_DEFAULTS).unwrap();
+        assert!(!config.models.contains_key("gemini-flash"));
+        assert!(config.models.contains_key("gemini"));
+        for old in [
+            "gemini-flash",
+            "gemini-pro",
+            "Gemini 3.8 Flash (High)",
+            "Gemini 3.6 Flash (High)",
+            "Gemini 3.1 Pro (High)",
+        ] {
+            assert_eq!(resolve_retired_alias(old), Some("gemini"), "{old}");
+        }
+    }
+
     /// Roster audit 2026-10-13, every model_id verified by a live dispatch (listing
     /// presence proves nothing on Together). Dead: `moonshotai/Kimi-K2.7-Code` and
     /// `deepseek-ai/DeepSeek-V4-Pro` ("Unable to access non-serverless model"), and agy
@@ -1143,23 +1191,18 @@ mod tests {
                 .clone()
         };
         assert_eq!(model_id("glm-5.3").as_deref(), Some("zai-org/GLM-5.3"));
-        assert_eq!(
-            model_id("deepseek-v4-pro").as_deref(),
-            Some("deepseek-ai/DeepSeek-V4-Pro-0813")
-        );
-        assert_eq!(
-            model_id("gemini-flash").as_deref(),
-            Some("Gemini 3.8 Flash (High)")
-        );
+        // `deepseek-v4-pro` and `gemini-flash` were live at this audit; both were retired
+        // 2026-12-20 (see `deepseek_v4_1_flash_is_available` and
+        // `roster_matches_2026_12_live_catalog`).
         // Was `gpt-6-astra` at this audit; upgraded 2026-11-22 (see `codex_uses_gpt_6_2_astra`).
         assert_eq!(model_id("codex").as_deref(), Some("gpt-6.2-astra"));
 
         for (old, new) in [
             ("glm-5.2", "glm-5.3"),
-            ("gemini-pro", "gemini-flash"),
+            ("gemini-pro", "gemini"),
             ("grok-4.5", "grok"),
             ("gpt-5.5", "codex"),
-            ("deepseek-ai/DeepSeek-V4-Pro", "deepseek-v4-pro"),
+            ("deepseek-ai/DeepSeek-V4-Pro", "deepseek-v4.1-flash"),
         ] {
             assert_eq!(resolve_retired_alias(old), Some(new), "{old}");
         }

@@ -63,11 +63,11 @@ Fill in what you have, skip what you don't. Models only load when their key is s
 
 | Variable | Unlocks | Signup |
 |----------|---------|--------|
-| `TOGETHER_API_KEY` | GLM 5.3, DeepSeek V4-Pro, Kimi K3.1 Pro, Qwen 4 Max | [together.xyz](https://api.together.xyz/settings/api-keys) |
+| `TOGETHER_API_KEY` | GLM 5.3, DeepSeek V4.1-Flash, Kimi K3.1 Pro, Qwen 4 Max | [together.xyz](https://api.together.xyz/settings/api-keys) |
 | `XAI_API_KEY` | Grok | [console.x.ai](https://console.x.ai/) |
 | `GOOGLE_API_KEY` | deep-research-pro | [aistudio.google.com](https://aistudio.google.com/apikey) |
 
-CLI models (gemini/gemini-flash via `agy`, codex, claude) use their respective CLI tools with OAuth authentication — no API key needed, but usage may be subject to each provider's terms and rate limits. Install and authenticate the [Antigravity CLI](https://antigravity.google), [Codex CLI](https://github.com/openai/codex), and [Claude Code](https://github.com/anthropics/claude-code) separately. The legacy `gemini` CLI is retired — it now fails with `IneligibleTierError`.
+CLI models (gemini via `agy`, codex, claude) use their respective CLI tools with OAuth authentication — no API key needed, but usage may be subject to each provider's terms and rate limits. Install and authenticate the [Antigravity CLI](https://antigravity.google), [Codex CLI](https://github.com/openai/codex), and [Claude Code](https://github.com/anthropics/claude-code) separately. The legacy `gemini` CLI is retired — it now fails with `IneligibleTierError`.
 
 ### Verify
 
@@ -120,7 +120,7 @@ Save a learning to persistent memory. Three categories:
 
 - **pattern** — a recurring finding across reviews (e.g., "JoinError after abort silently drops panics")
 - **tactic** — a prompt strategy that works (e.g., "Kimi needs a security lens to find real bugs")
-- **recommend** — a model recommendation (e.g., "deepseek-v4-pro is fastest for Rust reviews")
+- **recommend** — a model recommendation (e.g., "deepseek-v4.1-flash is fastest for Rust reviews")
 
 Duplicate patterns auto-merge with evidence counting. Patterns reaching 5 occurrences get confirmed status. Scoped to branch or codebase, auto-detected from git context.
 
@@ -140,11 +140,10 @@ Three dispatch backends: **HTTP** (OpenAI-compatible), **CLI** (subprocess, OAut
 |-------|----------|---------|-------|----------|
 | `grok` | xAI | HTTP | fast | Quick triage, broad coverage, long context |
 | `glm-5.3` | Together | HTTP | medium | Architectural framing, 1M context |
-| `deepseek-v4-pro` | Together | HTTP | medium | Strong coder, finds real bugs, 1M context |
+| `deepseek-v4.1-flash` | Together | HTTP | fast | Fast broad coverage, 1M context |
 | `kimi-k3.1-pro` | Together | HTTP | medium | Frontier reasoning, contrarian edge cases, 1M context |
 | `qwen-4-max` | Together | HTTP | medium | Agentic, 1M context, multilingual code |
 | `gemini` | Antigravity | CLI (OAuth) | medium | Your configured default model |
-| `gemini-flash` | Antigravity | CLI (OAuth) | fast | Gemini 3.8 Flash (High), systems-level bugs |
 | `codex` | OpenAI | CLI (OAuth) | slow | Highest precision, zero false positives |
 | `claude` | Anthropic | CLI (OAuth) | medium | Local investigator for Codex-hosted Squall |
 | `deep-research-pro` | Google | async-poll | minutes | Google-powered deep research |
@@ -155,7 +154,7 @@ All models are configurable via TOML. Add your own models, swap providers, or ov
 
 Squall uses a three-layer TOML config system. Later layers override earlier ones:
 
-1. **Built-in defaults** — 10 models across HTTP, CLI, and async-poll backends, shipped with the binary
+1. **Built-in defaults** — 9 models across HTTP, CLI, and async-poll backends, shipped with the binary
 2. **User config** (`~/.config/squall/config.toml`) — personal overrides
 3. **Project config** (`.squall/config.toml`) — project-specific settings
 

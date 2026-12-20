@@ -194,7 +194,7 @@ It creates the team, assigns tasks, waits for all agents, then synthesizes their
 | Agent | Models | Rationale |
 |-------|--------|-----------|
 | Security | kimi-k3.1-pro, codex, grok | kimi: adversarial edge cases. codex: precision anchor (0 FP). grok: fast cross-function. |
-| Correctness | codex, deepseek-v4-pro, gemini | codex: precision. gemini: systems-level bugs. deepseek: fast broad coverage. |
+| Correctness | codex, deepseek-v4.1-flash, gemini | codex: precision. gemini: systems-level bugs. deepseek: fast broad coverage. |
 | Architecture | gemini, codex, qwen-4-max | gemini: architectural bugs. codex: contract violations. qwen: pattern matching. |
 
 Model overlap across agents is intentional — same model with different lens produces different analysis.
@@ -217,17 +217,16 @@ Proceed to Phase 3. The instructions below apply to QUICK, STANDARD, and DEEP on
 
    | Source | Why | Backend |
    |--------|-----|---------|
-   | **gemini-flash** | Antigravity CLI, Gemini 3.8 Flash (High). Free (CLI). | `review` (uses clink internally) |
+   | **gemini** | Antigravity CLI on its configured default model. Free (CLI). | `review` (uses clink internally) |
    | **codex** | Highest signal-to-noise, concise, finds correctness bugs. Free (CLI). | `review` (uses clink internally) |
    | **grok** | Best speed/quality ratio, fast, finds cross-function bugs. | `review` (HTTP) |
    | **Opus agent** | Local investigation — shell, git, tests, cross-file tracing. | `Task` (background agent) |
 
    For **QUICK**: Use only grok (single fastest Tier 1 model). Skip Opus agent.
 
-   **Gemini:** use `gemini-flash` at every depth. Antigravity offers only Gemini 3.8 Flash
-   (High/Medium/Low) since dropping 3.1 Pro, and `gemini-flash` pins the High label.
-   Plain `gemini` inherits whatever is set in `~/.gemini/antigravity-cli/settings.json`;
-   use it only when the operator's own choice should win. Do NOT pass `reasoning_effort`
+   **Gemini:** use `gemini` at every depth. Antigravity dropped its Flash models and now
+   offers only Gemini 4 lines, so there is no pinned entry. `gemini` inherits whatever is
+   set in `~/.gemini/antigravity-cli/settings.json`. Do NOT pass `reasoning_effort`
    to either — `agy` encodes effort in the model label, and its `--effort` flag silently
    swaps the configured model.
    For **STANDARD**: All 4 Tier 1 sources (Opus runs in parallel with dispatch).
@@ -244,7 +243,7 @@ Proceed to Phase 3. The instructions below apply to QUICK, STANDARD, and DEEP on
    | Model | Best For | Notes |
    |-------|----------|-------|
    | **kimi-k3.1-pro** | Security, edge cases, adversarial scenarios | Frontier contrarian, $2/$10 per M. Needs a focused lens to earn the cost. |
-   | **deepseek-v4-pro** | Fast triage, broad coverage | DeepSeek V4-Pro via Together, 1M ctx, high precision. Pair with focused lens. |
+   | **deepseek-v4.1-flash** | Fast triage, broad coverage | DeepSeek V4.1-Flash via Together, 1M ctx, Flash tier. Pair with focused lens. |
    | **qwen-4-max** | Pattern matching, performance analysis | 1M ctx, agentic. Good with performance-focused lens. |
    | **glm-5.3** | Architectural framing | GLM-5.3 via Together, 1M ctx. Strong structural analysis. |
 
@@ -259,7 +258,7 @@ Proceed to Phase 3. The instructions below apply to QUICK, STANDARD, and DEEP on
    **ALWAYS show selection reasoning:**
    ```
    Tier 1: gemini, codex, grok, Opus agent (always)
-   Tier 2: kimi-k3.1-pro (security lens, cold-start), deepseek-v4-pro (fast triage, high precision)
+   Tier 2: kimi-k3.1-pro (security lens, cold-start), deepseek-v4.1-flash (fast triage)
    Rationale: Rust concurrency code — Kimi strong on edge cases, DV3.1 for broad coverage
    ```
 
@@ -382,7 +381,7 @@ Group findings by consensus strength, not by agent. The output should unify acro
 - [high] Description (source: local investigation + codex) — trust boundary at file:line
 
 #### Correctness
-- [medium] Description (source: gemini + deepseek-v4-pro) — off-by-one at file:line
+- [medium] Description (source: gemini + deepseek-v4.1-flash) — off-by-one at file:line
 
 #### Architecture
 - [medium] Description (source: local investigation) — layering violation
@@ -567,7 +566,7 @@ CONSTRAINTS:
 - Grep for `unsafe`, `unwrap`, hardcoded secrets, TODO security comments
 - Check if security-relevant tests exist for changed paths
 
-**Correctness** (`{MODELS}`: codex, deepseek-v4-pro, gemini):
+**Correctness** (`{MODELS}`: codex, deepseek-v4.1-flash, gemini):
 - Trace control flow through changed functions, map all branches
 - Run targeted tests (`cargo test module_name`) on changed modules
 - Check error handling completeness (all error paths covered?)

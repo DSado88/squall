@@ -149,7 +149,7 @@ different lens, each doing local investigation AND dispatching its own Squall re
 | Agent | Models | Rationale |
 |-------|--------|-----------|
 | Security | kimi-k3.1-pro, claude, grok | kimi: adversarial edge cases. claude: precision anchor (mirror of codex in Claude version). grok: fast cross-function. |
-| Correctness | claude, deepseek-v4-pro, gemini | claude: precision. gemini: systems-level bugs. deepseek: fast broad coverage. |
+| Correctness | claude, deepseek-v4.1-flash, gemini | claude: precision. gemini: systems-level bugs. deepseek: fast broad coverage. |
 | Architecture | gemini, claude, qwen-4-max | gemini: architectural bugs. claude: contract violations. qwen: pattern matching. |
 
 Note `claude` replaces `codex` in every ensemble — recursion guard refuses `clink(codex)`
@@ -167,17 +167,16 @@ when Codex is the host. `claude` plays the symmetric role.
 
    | Source | Why | Backend |
    |--------|-----|---------|
-   | **gemini-flash** | Antigravity CLI, Gemini 3.8 Flash (High). Free (CLI). | `review` |
+   | **gemini** | Antigravity CLI on its configured default model. Free (CLI). | `review` |
    | **claude** | High signal-to-noise, finds correctness bugs. Mirror of `codex` in the Claude variant. | `review` (uses clink internally) |
    | **grok** | Best speed/quality ratio, fast, finds cross-function bugs. | `review` (HTTP) |
    | **Codex subagent** | Local investigation — shell, git, tests, cross-file tracing. | Background subagent |
 
    For **QUICK**: just grok. Skip Codex subagent.
 
-   **Gemini:** use `gemini-flash` at every depth. Antigravity offers only Gemini 3.8 Flash
-   (High/Medium/Low) since dropping 3.1 Pro, and `gemini-flash` pins the High label.
-   Plain `gemini` inherits whatever is set in `~/.gemini/antigravity-cli/settings.json`;
-   use it only when the operator's own choice should win. Do NOT pass `reasoning_effort`
+   **Gemini:** use `gemini` at every depth. Antigravity dropped its Flash models and now
+   offers only Gemini 4 lines, so there is no pinned entry. `gemini` inherits whatever is
+   set in `~/.gemini/antigravity-cli/settings.json`. Do NOT pass `reasoning_effort`
    to either — `agy` encodes effort in the model label, and its `--effort` flag silently
    swaps the configured model.
    For **STANDARD**: All 4 Tier 1 sources (subagent runs in parallel).
@@ -188,7 +187,7 @@ when Codex is the host. `claude` plays the symmetric role.
    | Model | Best For | Notes |
    |-------|----------|-------|
    | **kimi-k3.1-pro** | Security, edge cases, adversarial scenarios | Code-specialized contrarian. Pair with focused lens. |
-   | **deepseek-v4-pro** | Fast triage, broad coverage | 512K ctx, high precision. |
+   | **deepseek-v4.1-flash** | Fast triage, broad coverage | 1M ctx, Flash tier. |
    | **qwen-4-max** | Pattern matching, performance analysis | 1M ctx, agentic. |
    | **glm-5.3** | Architectural framing | GLM-5.3 via Together, 1M ctx. |
 
@@ -199,7 +198,7 @@ when Codex is the host. `claude` plays the symmetric role.
    **Always show selection reasoning:**
    ```
    Tier 1: gemini, claude, grok, Codex subagent (always)
-   Tier 2: kimi-k3.1-pro (security lens), deepseek-v4-pro (fast triage)
+   Tier 2: kimi-k3.1-pro (security lens), deepseek-v4.1-flash (fast triage)
    Rationale: Rust concurrency code — Kimi for edge cases, DV4-Pro for broad coverage
    ```
 
@@ -435,7 +434,7 @@ CONSTRAINTS:
 - Grep for `unsafe`, `unwrap`, hardcoded secrets, TODO security comments.
 - Check if security-relevant tests exist for changed paths.
 
-**Correctness** (`{MODELS}: claude, deepseek-v4-pro, gemini`):
+**Correctness** (`{MODELS}: claude, deepseek-v4.1-flash, gemini`):
 - Trace control flow through changed functions; map all branches.
 - Run targeted tests on changed modules.
 - Check error handling completeness.
